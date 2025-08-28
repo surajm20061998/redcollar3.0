@@ -1,0 +1,230 @@
+{
+  "info": {
+    "name": "RedCollar Manuf Service - TaskController (Corrected)",
+    "_postman_id": "b1a76966-2c44-4b01-8c4a-abcdef123456",
+    "description": "Complete collection for TaskController with optional imagePath on stage endpoints to test image upload.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "manuf_base", "value": "http://localhost:8090" },
+    { "key": "orderId", "value": "1" },
+    { "key": "processId", "value": "1001" },
+    { "key": "imagePath", "value": "/absolute/path/to/image.jpg" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": { "raw": "{{manuf_base}}/tasks/health" }
+      },
+      "event": [
+        { "listen": "test", "script": { "type": "text/javascript", "exec": ["pm.test('Status 200', () => pm.response.to.have.status(200));"] } }
+      ]
+    },
+    {
+      "name": "Order Management",
+      "item": [
+        {
+          "name": "Init Order - Start Process",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{manuf_base}}/tasks/init-order/complete" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": { \"name\": \"John Doe\", \"email\": \"john@example.com\", \"address\": \"123 Main St\" },\n  \"orderStatus\": \"NEW\",\n  \"quantity\": 5,\n  \"color\": \"Navy\",\n  \"sizeInternational\": \"M\",\n  \"sizeUS\": 38,\n  \"sizeEuro\": 48,\n  \"sizeChest\": 40,\n  \"sizeCoatLength\": 30,\n  \"sizeSleeve\": 25,\n  \"sizeArm\": 14,\n  \"sizeShoulders\": 18,\n  \"sizeWaist\": 32,\n  \"sizeHips\": 38,\n  \"sizeInseamLength\": 32,\n  \"sizeOutseamLength\": 42\n}"
+            }
+          }
+        },
+        {
+          "name": "Verify Order - Complete",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{manuf_base}}/tasks/verify-order/complete" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"processId\": {{processId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "Edit Order (single) - Complete",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{manuf_base}}/tasks/edit-order/complete" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"processId\": {{processId}},\n  \"color\": \"Black\",\n  \"quantity\": 6\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stage Completion",
+      "item": [
+        {
+          "name": "Sampling - Complete (with image)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{manuf_base}}/tasks/sampling/complete",
+              "query": [{ "key": "imagePath", "value": "{{imagePath}}", "description": "Absolute local path to image" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"processId\": {{processId}},\n  \"sampleSize\": \"M\",\n  \"fabricType\": \"Wool\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Laying - Complete (with image)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{manuf_base}}/tasks/laying/complete",
+              "query": [{ "key": "imagePath", "value": "{{imagePath}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"processId\": {{processId}},\n  \"layingMethod\": \"Manual\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Marking - Complete (with image)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{manuf_base}}/tasks/marking/complete",
+              "query": [{ "key": "imagePath", "value": "{{imagePath}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"processId\": {{processId}},\n  \"markingMethod\": \"Chalk\",\n  \"patternType\": \"Standard\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Cutting - Complete (with image)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{manuf_base}}/tasks/cutting/complete",
+              "query": [{ "key": "imagePath", "value": "{{imagePath}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"processId\": {{processId}},\n  \"cuttingMethod\": \"Laser\",\n  \"pieceCount\": \"12\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Stitching - Complete (with image)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{manuf_base}}/tasks/stitching/complete",
+              "query": [{ "key": "imagePath", "value": "{{imagePath}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"processId\": {{processId}},\n  \"stitchType\": \"Lockstitch\",\n  \"threadType\": \"Polyester\",\n  \"qualityStandard\": \"AQL 2.5\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Checking - Complete (no image param)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{manuf_base}}/tasks/checking/complete" },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"processId\": {{processId}}\n}"
+            }
+          }
+        },
+        {
+          "name": "Pressing - Complete (with image)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{manuf_base}}/tasks/pressing/complete",
+              "query": [{ "key": "imagePath", "value": "{{imagePath}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"processId\": {{processId}},\n  \"pressingTemperature\": \"150C\",\n  \"pressingDuration\": \"60s\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Packaging - Complete (with image)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{manuf_base}}/tasks/packaging/complete",
+              "query": [{ "key": "imagePath", "value": "{{imagePath}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"processId\": {{processId}},\n  \"packagingType\": \"Box\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Shipping - Complete (with image)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{manuf_base}}/tasks/shipping/complete",
+              "query": [{ "key": "imagePath", "value": "{{imagePath}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"orderId\": {{orderId}},\n  \"processId\": {{processId}}\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bulk Operations",
+      "item": [
+        {
+          "name": "Orders - Delete (bulk)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{manuf_base}}/tasks/orders/delete" },
+            "body": { "mode": "raw", "raw": "[ {{orderId}} ]" }
+          }
+        },
+        {
+          "name": "Orders - Edit (bulk)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{manuf_base}}/tasks/orders/edit" },
+            "body": {
+              "mode": "raw",
+              "raw": "[\n  {\n    \"orderId\": {{orderId}},\n    \"processId\": {{processId}},\n    \"color\": \"Charcoal\",\n    \"quantity\": 7\n  }\n]"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

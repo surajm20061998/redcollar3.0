@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="http://xmlns.jcp.org/xml/ns/persistence" version="2.1">
+    <persistence-unit name="com.redcollar:Evaluation:1.0.0-SNAPSHOT" transaction-type="JTA">
+    <!-- <persistence-unit name="org.jbpm.persistence.jpa" transaction-type="JTA"> -->
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+        <!-- <jta-data-source>java:/jboss/datasources/MyDataSource</jta-data-source> -->
+        <class>org.drools.persistence.info.SessionInfo</class>
+        <class>org.jbpm.persistence.query.QueryDefinitionStore</class>
+        <class>org.drools.persistence.info.WorkItemInfo</class>
+        <class>org.jbpm.persistence.processinstance.ProcessInstanceInfo</class>
+        <class>org.jbpm.persistence.processinstance.ProcessInstanceLog</class>
+        <class>org.jbpm.persistence.task.Task</class>
+        <class>org.jbpm.persistence.task.User</class>
+        <!-- Add other entity classes as required -->
+
+        <properties>
+            <property name="hibernate.dialect" value="org.hibernate.dialect.MySQL8Dialect" />
+            <property name="hibernate.show_sql" value="true" />
+            <property name="hibernate.hbm2ddl.auto" value="update" />
+            <property name="hibernate.format_sql" value="true"/>
+        </properties>
+    </persistence-unit>
+</persistence>

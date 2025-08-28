@@ -1,0 +1,299 @@
+{
+  "info": {
+    "name": "RedCollar Gateway - QualityTestController",
+    "_postman_id": "8a7d8d2f-5b2d-4f8b-9e51-8d5a7f7b9c21",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "QualityTestController",
+      "item": [
+        {
+          "name": "Get All Quality Check Types",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/api/quality-test/types",
+              "host": ["{{host}}"],
+              "path": ["api", "quality-test", "types"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Body is an array', function () { pm.expect(Array.isArray(json)).to.be.true; });",
+                  "const expected = ['MARKING_QUALITY','SAMPLING_QUALITY','CUTTING_QUALITY','STITCH_QUALITY','PRESSING_QUALITY','PACKAGING_QUALITY','SHIPPING_QUALITY','LAYING_QUALITY'];",
+                  "pm.test('Contains all expected quality types', function () { pm.expect(expected.every(t => json.includes(t))).to.be.true; });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Test Specific (URL) - CUTTING_QUALITY",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imageUrl\": \"{{sample_image_url}}\",\n  \"orderId\": \"ORDER-URL-{{timestamp}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{host}}/api/quality-test/test/CUTTING_QUALITY",
+              "host": ["{{host}}"],
+              "path": ["api", "quality-test", "test", "CUTTING_QUALITY"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Has results array', function () { pm.expect(Array.isArray(json.results)).to.be.true; pm.expect(json.results.length).to.be.greaterThan(0); });",
+                  "pm.environment.set('last_order_id', json.orderId);",
+                  "pm.environment.set('last_image_url', json.imageUrl);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Test Specific (File Upload) - CUTTING_QUALITY",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": ["/path/to/sample.jpg"] },
+                { "key": "orderId", "type": "text", "value": "ORDER-UPLOAD-{{timestamp}}" }
+              ]
+            },
+            "url": {
+              "raw": "{{host}}/api/quality-test/test/CUTTING_QUALITY/upload",
+              "host": ["{{host}}"],
+              "path": ["api", "quality-test", "test", "CUTTING_QUALITY", "upload"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Has results array', function () { pm.expect(Array.isArray(json.results)).to.be.true; pm.expect(json.results.length).to.be.greaterThan(0); });",
+                  "if (json.imageUrl) { const parts = json.imageUrl.split('/'); const fname = parts[parts.length - 1]; pm.environment.set('uploaded_filename', fname); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Test All (URL)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imageUrl\": \"{{sample_image_url}}\",\n  \"orderId\": \"ORDER-ALL-URL-{{timestamp}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{host}}/api/quality-test/test-all",
+              "host": ["{{host}}"],
+              "path": ["api", "quality-test", "test-all"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "const expected = ['MARKING_QUALITY','SAMPLING_QUALITY','CUTTING_QUALITY','STITCH_QUALITY','PRESSING_QUALITY','PACKAGING_QUALITY','SHIPPING_QUALITY','LAYING_QUALITY'];",
+                  "pm.test('Results contains all quality keys', function () { pm.expect(expected.every(k => Object.prototype.hasOwnProperty.call(json.results, k))).to.be.true; });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Test All (File Upload)",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": ["/path/to/sample.jpg"] },
+                { "key": "orderId", "type": "text", "value": "ORDER-ALL-UPLOAD-{{timestamp}}" }
+              ]
+            },
+            "url": {
+              "raw": "{{host}}/api/quality-test/test-all/upload",
+              "host": ["{{host}}"],
+              "path": ["api", "quality-test", "test-all", "upload"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "const expected = ['MARKING_QUALITY','SAMPLING_QUALITY','CUTTING_QUALITY','STITCH_QUALITY','PRESSING_QUALITY','PACKAGING_QUALITY','SHIPPING_QUALITY','LAYING_QUALITY'];",
+                  "pm.test('Results contains all quality keys', function () { pm.expect(expected.every(k => Object.prototype.hasOwnProperty.call(json.results, k))).to.be.true; });",
+                  "if (json.imageUrl) { const parts = json.imageUrl.split('/'); const fname = parts[parts.length - 1]; pm.environment.set('uploaded_filename', fname); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Download Uploaded File",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/api/quality-test/download/{{uploaded_filename}}",
+              "host": ["{{host}}"],
+              "path": ["api", "quality-test", "download", "{{uploaded_filename}}"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200 or 404 if not available', function () { pm.expect([200,404]).to.include(pm.response.code); });",
+                  "if (pm.response.code === 200) { pm.test('Content-Type is image/*', function () { pm.expect(pm.response.headers.get('Content-Type')).to.match(/^image\//); }); }"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Negative - Invalid Quality Type (URL)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"imageUrl\": \"{{sample_image_url}}\",\n  \"orderId\": \"ORDER-NEG-{{timestamp}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{host}}/api/quality-test/test/INVALID_QUALITY",
+              "host": ["{{host}}"],
+              "path": ["api", "quality-test", "test", "INVALID_QUALITY"]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 400', function () { pm.response.to.have.status(400); });",
+                  "const json = pm.response.json();",
+                  "pm.test('Has error and availableTypes', function () { pm.expect(json.error).to.be.a('string'); pm.expect(Array.isArray(json.availableTypes)).to.be.true; });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Other Gateway APIs (Optional)",
+      "item": [
+        {
+          "name": "Get Order Status",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{host}}/api/status/{{orderId}}",
+              "host": ["{{host}}"],
+              "path": ["api", "status", "{{orderId}}"]
+            }
+          }
+        },
+        {
+          "name": "Stream Stitch Results (SSE)",
+          "request": {
+            "method": "GET",
+            "header": [ { "key": "Accept", "value": "text/event-stream" } ],
+            "url": {
+              "raw": "{{host}}/api/stream/stitch",
+              "host": ["{{host}}"],
+              "path": ["api", "stream", "stitch"]
+            }
+          }
+        },
+        {
+          "name": "Demo Image Analyze",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "formdata",
+              "formdata": [ { "key": "file", "type": "file", "src": ["/path/to/sample.jpg"] } ]
+            },
+            "url": {
+              "raw": "{{host}}/api/demo/analyze",
+              "host": ["{{host}}"],
+              "path": ["api", "demo", "analyze"]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Default base host",
+          "if (!pm.environment.get('host')) { pm.environment.set('host', 'http://localhost:8080'); }",
+          "// Timestamp for unique order IDs",
+          "pm.environment.set('timestamp', Date.now());",
+          "// Default sample image URL",
+          "if (!pm.environment.get('sample_image_url')) { pm.environment.set('sample_image_url', 'https://picsum.photos/seed/rc/512/512'); }"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    { "key": "host", "value": "http://localhost:8080", "type": "string" },
+    { "key": "orderId", "value": "ORDER-123", "type": "string" },
+    { "key": "sample_image_url", "value": "https://picsum.photos/seed/rc/512/512", "type": "string" },
+    { "key": "timestamp", "value": "0", "type": "string" },
+    { "key": "uploaded_filename", "value": "filename.jpg", "type": "string" }
+  ]
+}
